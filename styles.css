@@ -405,9 +405,9 @@ html:not(.js) .seg-btn.is-active { background: var(--wash); }
 .lb-close svg { width: 20px; height: 20px; }
 
 /* ---------- footer ---------- */
-.foot { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px 40px; width: min(var(--wide), 100% - 2 * var(--side)); margin: 136px auto 0; padding: 26px 0 60px; border-top: 1px solid var(--line); color: var(--gray); font-family: var(--sans); font-size: 14.5px; line-height: 1.55; }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px min(3vw, 40px); width: min(var(--wide), 100% - 2 * var(--side)); margin: 136px auto 0; padding: 26px 0 60px; border-top: 1px solid var(--line); color: var(--gray); font-family: var(--sans); font-size: clamp(13px, 4vw, 14.5px); line-height: 1.55; }
 .foot-brand { color: var(--ink); font-weight: 600; }
-@media (min-width: 961px) { .foot > :last-child { justify-self: end; } }
+.foot > :last-child { text-align: right; }
 
 /* ---------- motion ---------- */
 .js .reveal:not(.in) { opacity: 0; }
@@ -417,7 +417,6 @@ html:not(.js) .seg-btn.is-active { background: var(--wash); }
 /* ---------- smaller screens ---------- */
 @media (max-width: 960px) {
   .charts { grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 560px; }
-  .foot { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 800px) {
   /* Keep the six Joint control choices in balanced rows of three. */
@@ -451,6 +450,7 @@ html:not(.js) .seg-btn.is-active { background: var(--wash); }
 
 @media (max-width: 560px) { .actions { gap: 0 32px; margin-bottom: -7px; } }  /* two lines, no further apart than lines of text */
 @media (max-width: 383px) { #joint .seg { max-width: 268px; } }  /* two choices per row */
+@media (max-width: 319px) { .foot { grid-template-columns: 1fr; justify-items: center; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
