@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="KinePart discovers kinematic parts from video for joint camera control and fine-grained motion editing.">
+  <title>KinePart — Part-Level 4D Video Control</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="emblem.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="head" id="head">
+    <a class="brand" href="#top" aria-label="KinePart, back to top">
+      <!-- Nav mark: the hero turntable, small. The picture is a still; emblem.js puts the turning one in its place. -->
+      <img class="brand-mark" data-turntable="mark" src="assets/emblem-mark.png" width="88" height="64" alt="">
+      <span>KinePart</span>
+    </a>
+    <nav class="head-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#video">Video</a>
+      <a href="#joint">Joint control</a>
+      <a href="#edit">Part editing</a>
+      <a href="#camera">Camera control</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#method">Method</a>
+      <a href="#dataset">Dataset</a>
+    </nav>
+    <button class="toc-btn" id="toc-btn" type="button" aria-expanded="false" aria-controls="toc">Contents</button>
+  </header>
+
+  <!-- Contents: the same entries as in the header, keep the two alike. Wide windows: a list in the left margin, which takes over from the header. Small ones: a menu under it. -->
+  <nav class="toc" id="toc" aria-label="On this page">
+    <a href="#overview">Overview</a>
+    <a href="#video">Video</a>
+    <a href="#joint">Joint control</a>
+    <a href="#edit">Part editing</a>
+    <a href="#camera">Camera control</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#results">Benchmarks</a>
+    <a href="#method">Method</a>
+    <a href="#dataset">Dataset</a>
+  </nav>
+
+  <main id="main">
+    <!-- ================= TITLE ================= -->
+    <section class="hero" id="top">
+      <h1>KinePart</h1>
+      <p class="hero-sub">Self-Discovered Kinematic Part States for 4D Controllable Video World Models</p>
+
+      <!-- Emblem: a person, a dog and a car built from part ellipsoids, riding a turntable (the picture is a still; emblem.js puts the turning one in its place). -->
+      <img class="emblem" data-turntable="hero" src="assets/emblem.png" width="420" height="256" alt="KinePart emblem: a person, a dog and a car built from part ellipsoids, riding a turntable. Whoever reaches the front moves one part on its own." draggable="false">
+      <p class="hero-tag">One reference image, any camera path, every part on its own trajectory.</p>
+
+      <!-- When GitHub or Hugging Face is public, turn its <span class="res-link"> into <a class="res-link" href="…">. -->
+      <div class="actions" role="group" aria-label="Project resources">
+        <a class="btn" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Watch the video</a>
+        <a class="res-link" href="https://arxiv.org/abs/2612.34143" target="_blank" rel="noopener">arXiv<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m7 4 3.75 4L7 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <span class="res-link">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m7 4 3.75 4L7 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="res-link">Hugging Face<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m7 4 3.75 4L7 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </section>
+
+    <!-- ================= FEATURED: auto-advancing carousel ================= -->
+    <section class="sec sec-teaser" id="overview" data-nav="#overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <p class="lead">People, animals and cars, controlled part by part.</p>
+      <div class="wide" data-carousel>
+        <div class="cols" aria-hidden="true"><span>Source (GT)</span><span class="is-kps">Target KPS</span><span class="is-ours">KinePart</span></div>
+        <div class="carousel-stage strip">
+          <video class="cv is-active" muted loop playsinline preload="metadata" poster="assets/featured/22.jpg" aria-label="Featured result: source video, target KPS and KinePart output"></video>
+          <video class="cv" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <button class="stage-toggle" type="button" aria-label="Pause featured results">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="seg seg-below" role="group" aria-label="Choose a featured result">
+          <button class="seg-btn c-pill is-active" type="button" aria-pressed="true" data-src="assets/featured/22"><i class="c-bar" aria-hidden="true"></i><span>Snowy intersection</span></button>
+          <button class="seg-btn c-pill" type="button" aria-pressed="false" data-src="assets/featured/02"><i class="c-bar" aria-hidden="true"></i><span>Circling pedestrian</span></button>
+          <button class="seg-btn c-pill" type="button" aria-pressed="false" data-src="assets/featured/01"><i class="c-bar" aria-hidden="true"></i><span>Turning Samoyed</span></button>
+          <button class="seg-btn c-pill" type="button" aria-pressed="false" data-src="assets/featured/03"><i class="c-bar" aria-hidden="true"></i><span>Jumping jacks</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FREE VIEW: one driving scene, source plus two new camera paths (clips in reality_view/); goes on by itself like Overview ================= -->
+    <section class="sec" id="freeview" data-nav="#overview" aria-label="Free View">
+      <p class="row-name"><b>Free View</b> Autonomous-driving scenes <span>(zero-shot)</span> · only the main vehicle is controlled.</p>
+      <div class="wide freeview compare" data-compare data-base="reality_view" data-posters="assets/reality_view">
+        <div class="cols" aria-hidden="true"><span>Source (GT)</span><span class="is-ours">View 1</span><span class="is-ours">View 2</span></div>
+        <div class="compare-stage">
+          <div class="cv is-active cmp-grid cmp-free">
+            <figure class="cell" data-track="original" aria-label="Source (GT)"><video muted playsinline preload="none" poster="assets/reality_view/01__scene-0103_0000070_0000151/original.jpg"></video></figure>
+            <figure class="cell" data-lead data-track="2__high_chase_pullback" aria-label="View 1"><video muted playsinline preload="none" poster="assets/reality_view/01__scene-0103_0000070_0000151/2__high_chase_pullback.jpg"></video></figure>
+            <figure class="cell" data-track="4a__rear_arc_sweep" aria-label="View 2"><video muted playsinline preload="none" poster="assets/reality_view/01__scene-0103_0000070_0000151/4a__rear_arc_sweep.jpg"></video></figure>
+          </div>
+          <div class="cv cmp-grid cmp-free" aria-hidden="true">
+            <figure class="cell" data-track="original" aria-label="Source (GT)"><video muted playsinline preload="none"></video></figure>
+            <figure class="cell" data-lead data-track="2__high_chase_pullback" aria-label="View 1"><video muted playsinline preload="none"></video></figure>
+            <figure class="cell" data-track="4a__rear_arc_sweep" aria-label="View 2"><video muted playsinline preload="none"></video></figure>
+          </div>
+          <button class="stage-toggle ctl-play" type="button" aria-label="Pause comparison">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="seg seg-below seg-centered" role="group" aria-label="Choose a driving scene">
+          <button class="seg-btn case-pill is-active" type="button" aria-pressed="true" data-case="01__scene-0103_0000070_0000151" data-files="original 2__high_chase_pullback 4a__rear_arc_sweep"><i class="c-bar" aria-hidden="true"></i><span>Day</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="02__scene-1100__CAM_FRONT_RIGHT__0010_0091" data-files="original 2__high_chase_pullback 4b__rear_arc_sweep_oneway"><i class="c-bar" aria-hidden="true"></i><span>Night</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="07__snow05_snowplow__b97fc853" data-files="original 2__high_chase_pullback 4a__rear_arc_sweep"><i class="c-bar" aria-hidden="true"></i><span>Snow</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="09__rain_day02_black_sedan__5e3e8a40" data-files="original 2__high_chase_pullback 4b__rear_arc_sweep_oneway"><i class="c-bar" aria-hidden="true"></i><span>Rain</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KEY NUMBERS ================= -->
+    <section class="sec sec-stats" aria-label="Key numbers">
+      <dl class="wide stats">
+        <div><dt>annotated real-world clips</dt><dd>106,527</dd></div>
+        <div><dt>FVD, best of 7 methods</dt><dd>28.8</dd></div>
+        <div><dt>lower EPE than 4Director</dt><dd>65.4%</dd></div>
+        <div><dt>lower EPE than VerseCrafter</dt><dd>67.2%</dd></div>
+      </dl>
+    </section>
+
+    <!-- ================= VIDEO ================= -->
+    <section class="sec" id="video" data-nav="#video" aria-labelledby="video-title">
+      <h2 id="video-title">Video</h2>
+      <p class="lead">The method and results in one minute.</p>
+      <div class="wide film reveal">
+        <video id="demo-video" playsinline preload="metadata" poster="assets/video-poster.jpg" src="assets/supplementary.mp4" aria-label="KinePart supplementary video"></video>
+        <button class="film-cover" id="demo-cover" type="button" aria-label="Play the supplementary video, one minute">
+          <span class="play-disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= JOINT CONTROL ================= -->
+    <section class="sec" id="joint" data-nav="#joint" aria-labelledby="joint-title">
+      <h2 id="joint-title">Joint control</h2>
+      <p class="lead">The camera and parts move together.</p>
+      <div class="wide compare reveal" data-compare>
+        <div class="compare-stage">
+          <div class="cmp-grid">
+            <figure class="cell" data-track="reference"><figcaption>Ground truth</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/reference.jpg"></video></figure>
+            <figure class="cell" data-track="control"><figcaption class="is-kps">KPS control</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/control.jpg"></video></figure>
+            <figure class="cell cell-ours" data-track="output"><figcaption class="is-ours">KinePart</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/output.jpg"></video></figure>
+            <figure class="cell" data-track="versecrafter"><figcaption>VerseCrafter</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/versecrafter.jpg"></video></figure>
+            <figure class="cell" data-track="4director"><figcaption>4Director</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/4director.jpg"></video></figure>
+            <figure class="cell" data-track="gencine"><figcaption>GenCine</figcaption><video muted playsinline preload="none" poster="assets/scenes/06/gencine.jpg"></video></figure>
+          </div>
+          <div class="cmp-bar">
+            <button class="ctl ctl-play" type="button" aria-label="Pause comparison">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            </button>
+            <input class="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Shared playback position">
+            <output class="ctl-time" aria-live="off">0 / 5 s</output>
+            <button class="ctl ctl-speed" type="button" aria-pressed="false" title="Play at half speed">0.5×</button>
+            <button class="ctl ctl-restart" type="button" aria-label="Restart all clips" title="Restart all clips">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.5 4.5v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctl ctl-fs" type="button" aria-label="Full screen" title="Full screen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="seg seg-below seg-centered" role="group" aria-label="Choose a scene">
+          <button class="seg-btn case-pill is-active" type="button" aria-pressed="true" data-case="06"><span>Boxing orbit</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="07"><span>Dog walk</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="17"><span>Park dancer</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="18"><span>Snowy crossing</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="19"><span>Wet sidewalk</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="23"><span>Night street</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PART EDITING: two pages of two strips, played like Camera control ================= -->
+    <section class="sec" id="edit" data-nav="#edit" aria-labelledby="edit-title">
+      <h2 id="edit-title">Part editing</h2>
+      <p class="lead">Edit the parts, keep the scene.</p>
+      <div class="wide compare reveal" data-compare data-base="assets">
+        <div class="compare-stage">
+          <div class="cols" aria-hidden="true"><span>Source (GT)</span><span class="is-kps">Edited KPS</span><span class="is-ours">KinePart</span></div>
+          <div class="strips">
+            <figure class="cell strip" aria-label="First edit: source video, edited KPS and KinePart output"><video muted playsinline preload="none" poster="assets/featured/13.jpg"></video></figure>
+            <figure class="cell strip" aria-label="Second edit: source video, edited KPS and KinePart output"><video muted playsinline preload="none" poster="assets/featured/15.jpg"></video></figure>
+          </div>
+          <div class="cmp-bar">
+            <button class="ctl ctl-play" type="button" aria-label="Pause comparison">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            </button>
+            <input class="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Shared playback position">
+            <output class="ctl-time" aria-live="off">0 / 5 s</output>
+            <button class="ctl ctl-speed" type="button" aria-pressed="false" title="Play at half speed">0.5×</button>
+            <button class="ctl ctl-restart" type="button" aria-label="Restart all clips" title="Restart all clips">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.5 4.5v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctl ctl-fs" type="button" aria-label="Full screen" title="Full screen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="seg seg-below seg-centered" role="group" aria-label="Choose edited results">
+          <button class="seg-btn case-pill is-active" type="button" aria-pressed="true" data-case="featured" data-files="13 15"><span>Spin · U-turn</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="featured" data-files="14 16"><span>Rest · Rise</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAMERA CONTROL ================= -->
+    <section class="sec" id="camera" data-nav="#camera" aria-labelledby="camera-title">
+      <h2 id="camera-title">Camera control</h2>
+      <p class="lead">Only the camera moves.</p>
+      <div class="wide compare reveal" data-compare>
+        <div class="compare-stage">
+          <div class="cmp-grid cmp-camera">
+            <figure class="cell" data-track="reference"><figcaption>Ground truth</figcaption><video muted playsinline preload="none" poster="assets/scenes/08/reference.jpg"></video></figure>
+            <figure class="cell cell-ours" data-track="output"><figcaption class="is-ours">KinePart</figcaption><video muted playsinline preload="none" poster="assets/scenes/08/output.jpg"></video></figure>
+            <figure class="cell" data-track="symphomotion"><figcaption>SymphoMotion</figcaption><video muted playsinline preload="none" poster="assets/scenes/08/symphomotion.jpg"></video></figure>
+            <figure class="cell" data-track="gwtt"><figcaption>GWTT</figcaption><video muted playsinline preload="none" poster="assets/scenes/08/gwtt.jpg"></video></figure>
+            <figure class="cell" data-track="4director"><figcaption>4Director</figcaption><video muted playsinline preload="none" poster="assets/scenes/08/4director.jpg"></video></figure>
+          </div>
+          <div class="cmp-bar">
+            <button class="ctl ctl-play" type="button" aria-label="Pause comparison">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            </button>
+            <input class="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Shared playback position">
+            <output class="ctl-time" aria-live="off">0 / 5 s</output>
+            <button class="ctl ctl-speed" type="button" aria-pressed="false" title="Play at half speed">0.5×</button>
+            <button class="ctl ctl-restart" type="button" aria-label="Restart all clips" title="Restart all clips">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.5 4.5v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ctl ctl-fs" type="button" aria-label="Full screen" title="Full screen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="seg seg-below seg-centered" role="group" aria-label="Choose a scene">
+          <button class="seg-btn case-pill is-active" type="button" aria-pressed="true" data-case="08"><span>Urban façade</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="09"><span>Bell tower</span></button>
+          <button class="seg-btn case-pill" type="button" aria-pressed="false" data-case="20"><span>Stone façade</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALLERY: three separate clips a page, people first, vehicles second ================= -->
+    <section class="sec" id="gallery" data-nav="#gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Gallery</h2>
+      <p class="lead">Additional videos generated by KinePart.</p>
+      <!-- Grid fills by column: left column people, right column vehicles. -->
+      <div class="wide gallery">
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: Autumn leaves"><video class="autoplay" muted loop playsinline preload="none" poster="assets/results/autumn-family.jpg" data-src="assets/results/autumn-family.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>Autumn leaves</figcaption></figure>
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: Snowy night"><video class="autoplay" muted loop playsinline preload="none" poster="assets/results/snowy-night.jpg" data-src="assets/results/snowy-night.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>Snowy night</figcaption></figure>
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: Arm edit"><video class="autoplay" muted loop playsinline preload="none" poster="assets/scenes/12/output.jpg" data-src="assets/scenes/12/output.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>Arm edit</figcaption></figure>
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: Bridge crossing"><video class="autoplay" muted loop playsinline preload="none" poster="assets/results/bridge-car.jpg" data-src="assets/results/bridge-car.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>Bridge crossing</figcaption></figure>
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: Rainy street"><video class="autoplay" muted loop playsinline preload="none" poster="assets/results/rainy-street-car.jpg" data-src="assets/results/rainy-street-car.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>Rainy street</figcaption></figure>
+        <figure class="shot reveal"><div class="clip-media is-paused" role="button" tabindex="0" aria-label="Play or pause: City overpass"><video class="autoplay" muted loop playsinline preload="none" poster="assets/results/city-overpass.jpg" data-src="assets/results/city-overpass.mp4" width="832" height="480"></video><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></div><figcaption>City overpass</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section class="sec" id="results" data-nav="#results" aria-labelledby="results-title">
+      <h2 id="results-title">Benchmarks</h2>
+      <p class="lead">On the KineParts-106K test set, KinePart scores best on every video-quality metric, with the lowest camera errors and the lowest ObjMC and EPE. Zero-shot on DAVIS 2017, it is best or tied for best on every metric.</p>
+      <div class="wide charts">
+<figure class="chart reveal"><figcaption>Video realism<small>FVD, lower is better</small></figcaption><div class="bars">
+<div class="bar-row ours" style="--i:0;--w:0.2177"><span class="bn">KinePart</span><span class="bt"><i></i><b>28.8</b></span></div>
+<div class="bar-row" style="--i:1;--w:0.3137"><span class="bn" title="Go-with-the-Track">GWTT</span><span class="bt"><i></i><b>41.5</b></span></div>
+<div class="bar-row" style="--i:2;--w:0.3734"><span class="bn">SymphoMotion</span><span class="bt"><i></i><b>49.4</b></span></div>
+<div class="bar-row" style="--i:3;--w:0.3983"><span class="bn">VerseCrafter</span><span class="bt"><i></i><b>52.7</b></span></div>
+<div class="bar-row" style="--i:4;--w:0.6017"><span class="bn">4Director</span><span class="bt"><i></i><b>79.6</b></span></div>
+<div class="bar-row" style="--i:5;--w:0.7075"><span class="bn">GenCine</span><span class="bt"><i></i><b>93.6</b></span></div>
+<div class="bar-row" style="--i:6;--w:1.0000"><span class="bn" title="Perception-as-Control">PaC</span><span class="bt"><i></i><b>132.3</b></span></div>
+</div></figure>
+<figure class="chart reveal"><figcaption>Part motion accuracy<small>EPE, lower is better</small></figcaption><div class="bars">
+<div class="bar-row ours" style="--i:0;--w:0.2921"><span class="bn">KinePart</span><span class="bt"><i></i><b>12.03</b></span></div>
+<div class="bar-row" style="--i:1;--w:0.3338"><span class="bn" title="Go-with-the-Track">GWTT</span><span class="bt"><i></i><b>13.75</b></span></div>
+<div class="bar-row" style="--i:2;--w:0.7281"><span class="bn" title="Perception-as-Control">PaC</span><span class="bt"><i></i><b>29.99</b></span></div>
+<div class="bar-row" style="--i:3;--w:0.8449"><span class="bn">4Director</span><span class="bt"><i></i><b>34.80</b></span></div>
+<div class="bar-row" style="--i:4;--w:0.8626"><span class="bn">GenCine</span><span class="bt"><i></i><b>35.53</b></span></div>
+<div class="bar-row" style="--i:5;--w:0.8912"><span class="bn">VerseCrafter</span><span class="bt"><i></i><b>36.71</b></span></div>
+<div class="bar-row" style="--i:6;--w:1.0000"><span class="bn">SymphoMotion</span><span class="bt"><i></i><b>41.19</b></span></div>
+</div></figure>
+<figure class="chart reveal"><figcaption>Zero-shot on DAVIS 2017<small>EPE, lower is better</small></figcaption><div class="bars">
+<div class="bar-row ours" style="--i:0;--w:0.2418"><span class="bn">KinePart</span><span class="bt"><i></i><b>23.63</b></span></div>
+<div class="bar-row" style="--i:1;--w:0.2600"><span class="bn" title="Go-with-the-Track">GWTT</span><span class="bt"><i></i><b>25.40</b></span></div>
+<div class="bar-row" style="--i:2;--w:0.6185"><span class="bn">VerseCrafter</span><span class="bt"><i></i><b>60.43</b></span></div>
+<div class="bar-row" style="--i:3;--w:0.6281"><span class="bn">4Director</span><span class="bt"><i></i><b>61.37</b></span></div>
+<div class="bar-row" style="--i:4;--w:0.6992"><span class="bn">SymphoMotion</span><span class="bt"><i></i><b>68.32</b></span></div>
+<div class="bar-row" style="--i:5;--w:0.9530"><span class="bn">GenCine</span><span class="bt"><i></i><b>93.12</b></span></div>
+<div class="bar-row" style="--i:6;--w:1.0000"><span class="bn" title="Perception-as-Control">PaC</span><span class="bt"><i></i><b>97.71</b></span></div>
+</div></figure>
+      </div>
+      <div class="mid eval" tabindex="0" role="region" aria-label="All results, scrollable">
+<table>
+<caption class="sr-only">Results from Tables 1, 2 and 9 of the paper: metrics in rows, methods in columns.</caption>
+<thead><tr><th scope="col"><span class="sr-only">Metric</span></th><th scope="col" class="us">KinePart</th><th scope="col"><abbr title="Perception-as-Control">PaC</abbr></th><th scope="col">VerseCrafter</th><th scope="col">SymphoMotion</th><th scope="col"><abbr title="Go-with-the-Track">GWTT</abbr></th><th scope="col">4Director</th><th scope="col">GenCine</th></tr></thead>
+<tbody>
+<tr class="base"><th scope="row">Base model</th><td class="us">Wan2.1</td><td>SD1.5</td><td>Wan2.1</td><td>Wan2.1</td><td>Wan2.2</td><td>Wan2.1</td><td>Wan2.1</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">VBench-I2V<small>Table 1</small></th></tr>
+<tr><th scope="row">Overall score <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>86.53</mark><span class="sr-only"> (best)</span></td><td>82.35</td><td>85.97</td><td>85.80</td><td>85.50</td><td>85.63</td><td>85.05</td></tr>
+<tr><th scope="row">Imaging quality <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>72.10</mark><span class="sr-only"> (best)</span></td><td>67.36</td><td>71.94</td><td>70.95</td><td>71.91</td><td>71.97</td><td>70.58</td></tr>
+<tr><th scope="row">Aesthetic quality <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>52.93</mark><span class="sr-only"> (best)</span></td><td>49.48</td><td>52.74</td><td>52.36</td><td>49.99</td><td>52.75</td><td>51.40</td></tr>
+<tr><th scope="row">Dynamic degree <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>87.00</mark><span class="sr-only"> (best)</span></td><td>70.67</td><td>84.33</td><td>86.00</td><td>84.33</td><td>86.00</td><td>85.33</td></tr>
+<tr><th scope="row">Motion smoothness <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>99.03</mark><span class="sr-only"> (best)</span></td><td>98.02</td><td>99.01</td><td>98.91</td><td>98.93</td><td>98.68</td><td>98.64</td></tr>
+<tr><th scope="row">Background consistency <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>93.30</mark><span class="sr-only"> (best)</span></td><td>89.42</td><td>92.39</td><td>91.55</td><td>92.49</td><td>91.87</td><td>91.90</td></tr>
+<tr><th scope="row">Subject consistency <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>93.04</mark><span class="sr-only"> (best)</span></td><td>90.76</td><td>92.96</td><td>92.69</td><td>92.97</td><td>92.18</td><td>91.00</td></tr>
+<tr><th scope="row">I2V background <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>96.75</mark><span class="sr-only"> (best)</span></td><td>96.01</td><td>96.54</td><td>96.31</td><td>95.87</td><td>95.29</td><td>95.14</td></tr>
+<tr><th scope="row">I2V subject <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>98.08</mark><span class="sr-only"> (best)</span></td><td>97.07</td><td>97.88</td><td>97.63</td><td>97.54</td><td>96.29</td><td>96.44</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">Visual quality<small>Table 1</small></th></tr>
+<tr><th scope="row">FID <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>7.46</mark><span class="sr-only"> (best)</span></td><td>18.39</td><td>9.91</td><td>8.37</td><td>7.87</td><td>11.75</td><td>13.13</td></tr>
+<tr><th scope="row">FVD <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>28.8</mark><span class="sr-only"> (best)</span></td><td>132.3</td><td>52.7</td><td>49.4</td><td>41.5</td><td>79.6</td><td>93.6</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">Camera control<small>Table 2</small></th></tr>
+<tr><th scope="row">RotErr <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>1.677</mark><span class="sr-only"> (best)</span></td><td>4.291</td><td>4.827</td><td>2.123</td><td>1.850</td><td>2.454</td><td>5.063</td></tr>
+<tr><th scope="row">TransErr <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>2.949</mark><span class="sr-only"> (best)</span></td><td>9.614</td><td>6.383</td><td>6.924</td><td>3.239</td><td>6.461</td><td>8.432</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">Object motion<small>Table 2</small></th></tr>
+<tr><th scope="row">ObjMC <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>0.322</mark><span class="sr-only"> (best)</span></td><td>0.613</td><td>0.525</td><td>0.597</td><td>0.791</td><td>0.989</td><td>0.514</td></tr>
+<tr><th scope="row">EPE <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>12.03</mark><span class="sr-only"> (best)</span></td><td>29.99</td><td>36.71</td><td>41.19</td><td>13.75</td><td>34.80</td><td>35.53</td></tr>
+<tr><th scope="row">PA-EPE <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us">0.016</td><td>0.023</td><td>0.021</td><td>0.022</td><td class="best"><mark>0.015</mark><span class="sr-only"> (best)</span></td><td>0.024</td><td>0.021</td></tr>
+<tr><th scope="row">IG-IoU <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>80.79</mark><span class="sr-only"> (best)</span></td><td>40.53</td><td>64.61</td><td>60.71</td><td>80.12</td><td>58.20</td><td>58.76</td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="8">Zero-shot on DAVIS 2017<small>Table 9</small></th></tr>
+<tr><th scope="row">Overall score <i aria-hidden="true">↑</i><span class="sr-only">, higher is better</span></th><td class="us best"><mark>83.96</mark><span class="sr-only"> (best)</span></td><td>81.08</td><td>83.68</td><td>83.48</td><td>83.06</td><td>83.72</td><td>82.03</td></tr>
+<tr><th scope="row">RotErr <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>4.012</mark><span class="sr-only"> (best)</span></td><td>8.586</td><td>6.492</td><td>4.069</td><td>4.759</td><td>4.034</td><td>5.562</td></tr>
+<tr><th scope="row">TransErr <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>3.476</mark><span class="sr-only"> (best)</span></td><td>11.283</td><td>7.936</td><td>5.308</td><td>6.503</td><td>3.993</td><td>8.027</td></tr>
+<tr><th scope="row">ObjMC <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>0.417</mark><span class="sr-only"> (best)</span></td><td>0.445</td><td>0.497</td><td>0.684</td><td>0.728</td><td>0.483</td><td>0.701</td></tr>
+<tr><th scope="row">EPE <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>23.63</mark><span class="sr-only"> (best)</span></td><td>97.71</td><td>60.43</td><td>68.32</td><td>25.40</td><td>61.37</td><td>93.12</td></tr>
+<tr><th scope="row">PA-EPE <i aria-hidden="true">↓</i><span class="sr-only">, lower is better</span></th><td class="us best"><mark>0.013</mark><span class="sr-only"> (best)</span></td><td>0.018</td><td>0.014</td><td>0.015</td><td class="best"><mark>0.013</mark><span class="sr-only"> (best)</span></td><td>0.016</td><td>0.016</td></tr>
+</tbody></table>
+      </div>
+    </section>
+
+    <!-- ================= METHOD ================= -->
+    <section class="sec" id="method" data-nav="#method" aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <p class="lead">KinePart recovers the KPS without category templates, then renders it into RGB, depth and mask control maps that a lightweight adapter feeds to a frozen Wan2.1 video diffusion backbone.</p>
+      <button class="wide fig-frame reveal" type="button" aria-label="Enlarge Figure 3">
+        <img src="assets/fig3.webp" alt="The KinePart pipeline discovers rigid parts, fits their motion, and conditions video generation on rendered kinematic part states." width="2734" height="944" loading="lazy">
+      </button>
+    </section>
+
+    <!-- ================= DATASET ================= -->
+    <section class="sec" id="dataset" data-nav="#dataset" aria-labelledby="dataset-title">
+      <h2 id="dataset-title">KineParts-106K dataset</h2>
+      <p class="lead">106,527 real-world clips, each paired with a caption, a camera trajectory and a KPS annotation of its background geometry and moving parts.</p>
+      <button class="wide fig-frame reveal" type="button" aria-label="Enlarge Figure 4">
+        <img src="assets/fig4.webp" alt="KineParts-106K dataset figure showing the construction pipeline and examples of annotated video clips." width="2939" height="1764" loading="lazy">
+      </button>
+      <div class="wide ds reveal">
+        <dl class="ds-nums">
+          <div><dt>training clips</dt><dd>105,927</dd></div>
+          <div><dt>test clips</dt><dd>600</dd></div>
+          <div><dt>frames per clip</dt><dd>81</dd></div>
+        </dl>
+        <div class="ds-split">
+          <p class="mini-head">Training clips by source</p>
+          <div class="split" aria-hidden="true"><i style="--w:64"></i><i style="--w:19"></i><i style="--w:17"></i></div>
+          <ul class="split-key"><li>SpatialVID-HQ <b>64%</b></li><li>RealCOD <b>19%</b></li><li>Sekai-Real-HQ <b>17%</b></li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-brand">KinePart</p>
+    <p><a href="https://arxiv.org/abs/2612.34143" target="_blank" rel="noopener">Read the paper</a></p>
+    <p><a href="#top">Back to top</a></p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" hidden>
+    <img alt="">
+    <button class="lb-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</body>
+</html>
